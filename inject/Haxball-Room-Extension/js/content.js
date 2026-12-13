@@ -146,71 +146,71 @@ chatObserver = new MutationObserver( function(mutations) {
 			chatLine.innerHTML = linkify(chatLine.innerHTML);
 		}
 		
-		// chrome.storage.local.get("haxChatTranslation", (items) => {
-		// 	if (items.haxChatTranslation) {
-		// 		// translation
-		// 		if (!chatLine.processed) {
-		// 			let chatRowDiv = document.createElement('div');
-		// 			chatRowDiv.className = 'chat-row';
-		// 			chatLine.parentNode.appendChild(chatRowDiv);
-		// 			chatLine.processed = true;
-		// 			chatRowDiv.appendChild(chatLine);
-		// 			chatLine.style.display = 'inline-block';
-		// 			chatLine.style.width = '75%';
+		chrome.storage.local.get("haxChatTranslation", (items) => {
+			if (items.haxChatTranslation) {
+				// translation
+				if (!chatLine.processed) {
+					let chatRowDiv = document.createElement('div');
+					chatRowDiv.className = 'chat-row';
+					chatLine.parentNode.appendChild(chatRowDiv);
+					chatLine.processed = true;
+					chatRowDiv.appendChild(chatLine);
+					chatLine.style.display = 'inline';
 
-		// 			let translateBtn = document.createElement('button');
-		// 			translateBtn.innerText = 'Translate';
-		// 			translateBtn.className = 'translate-btn';
+					let translateBtn = document.createElement('button');
+					translateBtn.innerText = '🌐';
+					translateBtn.className = 'translate-btn';
 
-		// 			// style translate btn
-		// 			translateBtn.style.backgroundColor = "#244967";
-		// 			translateBtn.style.color = "#fff";
-		// 			translateBtn.style.padding = "2px 15px";
-		// 			translateBtn.style.margin = "1px";
-		// 			translateBtn.style.border = "0";
-		// 			translateBtn.style.borderRadius = "5px";
-		// 			translateBtn.style.fontFamily = `"Open Sans",sans-serif`;
-		// 			translateBtn.style.fontWeight = `700`;
-		// 			translateBtn.style.fontSize = `15px`;
+					// style translate btn
+					translateBtn.style.background = 'transparent';
+					translateBtn.style.color = '#fff';
+					translateBtn.style.opacity = '0.4';
+					translateBtn.style.border = '0';
+					translateBtn.style.padding = '0 4px';
+					translateBtn.style.margin = '0 0 0 6px';
+					translateBtn.style.fontSize = '11px';
+					translateBtn.style.cursor = 'pointer';
+					translateBtn.onmouseenter = () => translateBtn.style.opacity = '1';
+					translateBtn.onmouseleave = () => translateBtn.style.opacity = '0.4';
 
-		// 			chatLine.originalChatLine = chatLine.innerText;
-		// 			chatLine.state = 'original';
-		// 			translateBtn.addEventListener('click', function (e) {
-		// 				if (chatLine.state == 'translated') {
-		// 					chatLine.innerText = chatLine.originalChatLine;
-		// 					chatLine.state = 'original';
-		// 					translateBtn.innerText = 'Translate';
-		// 				}
-		// 				else if (chatLine.state == 'original') {
-		// 					if (chatLine.translation) chatLine.innerText = chatLine.translation;
-		// 					else {
-		// 						let senderName;
-		// 						let toBeTranslatedText;
-		// 						if (chatLine.originalChatLine.indexOf(':') > -1) {
-		// 							// player message
-		// 							senderName = chatLine.innerText.split(":")[0];
-		// 							toBeTranslatedText = chatLine.innerText.split(': ').slice(1).join('');
-		// 						} else {
-		// 							// bot message (no sender)
-		// 							senderName = "";
-		// 							toBeTranslatedText = chatLine.innerText;
-		// 						}
-		// 						translate(toBeTranslatedText).then(translationResult => {
-		// 							if (translationResult) {
-		// 								chatLine.innerText = senderName + ': ' + translationResult.translation + ' (translated from: ' + translationResult.lang + ')';
-		// 								chatLine.translation = chatLine.innerText;
-		// 							}
-		// 						});
-		// 					}
-		// 					chatLine.state = 'translated';
-		// 					translateBtn.innerText = 'Show Original';
-		// 				}
-		// 			});
-		// 			chatRowDiv.appendChild(translateBtn);
-		// 		}
+					chatLine.originalChatLine = chatLine.innerText;
+					chatLine.state = 'original';
+					translateBtn.addEventListener('click', function (e) {
+						if (chatLine.state == 'translated') {
+							chatLine.innerText = chatLine.originalChatLine;
+							chatLine.state = 'original';
+							translateBtn.innerText = '🌐';
+						}
+						else if (chatLine.state == 'original') {
+							if (chatLine.translation) chatLine.innerText = chatLine.translation;
+							else {
+								let senderName;
+								let toBeTranslatedText;
+								if (chatLine.originalChatLine.indexOf(':') > -1) {
+									// player message
+									senderName = chatLine.innerText.split(":")[0];
+									toBeTranslatedText = chatLine.innerText.split(': ').slice(1).join('');
+								} else {
+									// bot message (no sender)
+									senderName = "";
+									toBeTranslatedText = chatLine.innerText;
+								}
+								translate(toBeTranslatedText).then(translationResult => {
+									if (translationResult) {
+										chatLine.innerText = senderName + ': ' + translationResult.translation + ' (translated from: ' + translationResult.lang + ')';
+										chatLine.translation = chatLine.innerText;
+									}
+								});
+							}
+							chatLine.state = 'translated';
+							translateBtn.innerText = '↩';
+						}
+					});
+					chatRowDiv.appendChild(translateBtn);
+				}
 
-		// 	}
-		// });
+			}
+		});
 		
 		
 		// right click to tag
@@ -549,23 +549,29 @@ moduleObserver = new MutationObserver(function(mutations) {
 });
 
 // where it all begins for view detection
-init = waitForElement("div[class$='view']");
-init.then(function(value) {
-	currentView = value.parentNode;
-	moduleObserver.observe(currentView, {childList: true, subtree: true});
-});
+console.log('ADDON: script running');
+const startAddon = setInterval(function () {
+	const frame = document.getElementsByClassName('gameframe')[0];
+	const view = frame && frame.contentDocument && frame.contentDocument.querySelector("div[class$='view']");
+	if (!view) return;
+	clearInterval(startAddon);
+	console.log('ADDON: attached to game');
+	moduleObserver.observe(view.parentNode, {childList: true, subtree: true});
+}, 200);
 
-
-const TRANSLATE_API = "https://private-api-mkab.onrender.com/haxball/translate";
-function translate(text){
-	try {
-		var transalte_result = postData(TRANSLATE_API, {text: text});
-		return transalte_result;
-	}
-	catch(error) {
-		console.log(error);
-		return null;
-	}
+async function translate(text) {
+  try {
+    const url = 'https://api.mymemory.translated.net/get?langpair=Autodetect|en&q=' + encodeURIComponent(text);
+    const data = await (await fetch(url)).json();
+    if (Number(data.responseStatus) !== 200) throw new Error(data.responseDetails);
+    return {
+      translation: data.responseData.translatedText,
+      lang: data.responseData.detectedLanguage || 'auto'
+    };
+  } catch (error) {
+    console.warn('Translation failed:', error);
+    return { translation: '[translation failed] ' + text, lang: 'unknown' };
+  }
 }
 
 async function postData(url = '', data = {}) {

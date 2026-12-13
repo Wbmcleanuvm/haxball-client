@@ -50,10 +50,11 @@ function createSearch(){
 		refreshButton.click();
 	});
 
-	var style = document.createElement('link');
-	style.rel = 'stylesheet';
-	style.type = 'text/css';
-	style.href = chrome.runtime.getURL("css/filter_button.css");
+	var style = document.createElement('style');
+	style.textContent = `
+		#dropdown-content { display: none; position: absolute; background-color: #3a4952; min-width: 80px; max-height: 300px; overflow-y: scroll; z-index: 1; }
+		.dropdown:hover #dropdown-content { display: block; }
+	`;
 	gameframe.contentWindow.document.head.appendChild(style);
 
 	var newDivWrapper = document.createElement('div');

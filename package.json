@@ -33,6 +33,7 @@
     "productName": "HaxBall Client",
     "asarUnpack": "inject/Haxball-Room-Extension/",
     "compression": "maximum",
+    "npmRebuild": false,
     "files": [
       "main.js",
       "preload.js",
@@ -55,7 +56,7 @@
       "target": [
         {
           "target": "portable",
-          "arch": "arm64"
+          "arch": "x64"
         }
       ]
     },

@@ -1,4 +1,4 @@
-const { app, shell, BrowserWindow, ipcMain, dialog, screen } = require('electron');
+const { app, shell, BrowserWindow, ipcMain, dialog, screen, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { URL } = require('url');
@@ -124,9 +124,6 @@ const createWindow = () => {
     title: "HaxBall Client by og"
   });
   
-  const extensionPath = path.join(path.dirname(__dirname), 'app.asar.unpacked', 'inject', 'Haxball-Room-Extension');
-  win.webContents.session.loadExtension(extensionPath);
-
   win.loadURL('https://www.haxball.com/play');
 
   win.webContents.on('did-finish-load', () => {
@@ -199,7 +196,7 @@ const createWindow = () => {
   win.on('close', (e) => {
     mainWindow = null;
   });
-
+  
   return win;
 }
 
@@ -334,7 +331,14 @@ ipcMain.on('update-discord-rpc', (_event, details) => {
   });
 });
 
-app.whenReady().then(() => {
+app.whenReady().then(async() => {
+   const extensionPath = path.join(__dirname.replace('app.asar', 'app.asar.unpacked'), 'inject', 'Haxball-Room-Extension');
+  try {
+    await session.defaultSession.loadExtension(extensionPath);
+  } catch (err) {
+    dialog.showErrorBox('Add-on failed to load', String(err));
+  }
+
   win = createWindow();
 
   const preferencesPath = path.join(app.getPath('userData'), 'preferences.json')

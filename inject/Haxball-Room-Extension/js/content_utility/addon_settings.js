@@ -74,7 +74,9 @@ function addonSettingsPopup(currentView) {
 	addonSection.appendChild(configElem('haxMuteConfig',true,'Local mute'));
 	addonSection.appendChild(configElem('haxNotifConfig',false,'Game notifications'));
 	// addonSection.appendChild(configElem('haxTransChatConfig',false,'Transparent chat (Pacific)'));
-	// addonSection.appendChild(configElem('haxChatTranslation',false,'Chat translation (Raamyy)'));
+	addonSection.appendChild(configElem('haxChatTranslation',false,'Chat translation (Raamyy)'));
+	//Hide player names
+	addonSection.appendChild(configElem('haxHideNames',false,'Hide player names'));	
 	// addonSection.appendChild(sliderDiv);
 	addonSection.appendChild(configElem('haxViewModeConfig',false,'View-mode hotkeys'));
 	addonSection.appendChild(configElem('haxRecordHotkey',false,'Record hotkey R'));
@@ -154,6 +156,9 @@ function configElem(id, def = false, desc) {
 		var obj = {[id] : setStatus};
 		chrome.storage.local.set(obj, function (result) {} );
 		icon.className = setStatus ? 'icon-ok' : 'icon-cancel';
+		if (id === 'haxHideNames') {
+			document.getElementsByClassName('gameframe')[0].contentWindow.localStorage.setItem(id, setStatus);
+		}
 		// if (id === 'haxTransChatConfig') {
 		// 	var gameframe = document.getElementsByClassName('gameframe')[0];
 		// 	var bottomSec = gameframe.contentWindow.document.getElementsByClassName('bottom-section')[0];
