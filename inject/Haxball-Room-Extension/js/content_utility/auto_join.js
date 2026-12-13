@@ -25,59 +25,64 @@ function createButton() {
 	insertPos.parentNode.insertBefore(autoJoinButton, insertPos.nextSibling);
 }
 
-// autoJoin by xenon
+// autoJoin by xenon: waits for a free slot AND no password
 function check() {
-	var el = document.documentElement.getElementsByClassName("gameframe")[0];
-	var autoJoinButton = el.contentWindow.document.querySelector('button[data-hook="autoJoin"]');
-	var refreshButton = el.contentWindow.document.querySelector('button[data-hook="refresh"]');
-	
-	try { 
-		var selectedRoom = el.contentWindow.document.querySelector('tr.selected').childNodes;
-		var roomName = selectedRoom[0].innerText;
-		var roomPlayers = selectedRoom[1].innerText;
-		var roomDist = selectedRoom[3].innerText;
-	
-		refreshCycle = setInterval((function() { refreshButton.click() }), 500);
-		
-		autoJoinObserver = new MutationObserver(function(mutations) {
-			mutations.forEach(function(mutation) {
-				if (!refreshButton.disabled) {
-					rooms = el.contentWindow.document.querySelectorAll('td');
-					joinRoom = Array.from(rooms).filter(el => el.innerText == roomName && el.parentNode.textContent.includes(roomDist))[0].parentNode;
-					
-					players = joinRoom.childNodes[1].innerText.split("/");
-					
-					if (players[0] != players[1]) {
-						clearInterval(refreshCycle);
-						joinRoom.dispatchEvent(new Event('dblclick'));
-						refreshCycle.disabled = true;
-						autoJoinObserver.disconnect();
-						var times = 0;
-						var intervalID = setInterval(function () { 
-						   beep();
-						   if (++times === 10) {
-						       clearInterval(intervalID);
-						   }
-						}, 100);
-						}
-					}
-			});
+	var doc = document.getElementsByClassName('gameframe')[0].contentWindow.document;
+	var button = doc.querySelector('button[data-hook="autoJoin"]');
+	var refreshButton = doc.querySelector('button[data-hook="refresh"]');
+
+	function stop() {
+		clearInterval(refreshCycle);
+		refreshCycle = null;
+		button.lastChild.innerText = 'AutoJoin';
+	}
+
+	// clicking again cancels
+	if (refreshCycle) {
+		stop();
+		return;
+	}
+
+	var selected = doc.querySelector('tr.selected');
+	if (!selected) {
+		alert('You must select a room first');
+		return;
+	}
+	var roomName = selected.childNodes[0].innerText;
+	var roomDist = selected.childNodes[3].innerText;
+	button.lastChild.innerText = 'Waiting';
+
+	refreshCycle = setInterval(function () {
+		// left the room list
+		if (!refreshButton.isConnected) {
+			stop();
+			return;
+		}
+		// still loading
+		if (refreshButton.disabled) return;
+
+		var room = Array.from(doc.querySelectorAll('tr')).find(function (row) {
+			return row.childNodes.length > 3 &&
+				row.childNodes[0].innerText === roomName &&
+				row.childNodes[3].innerText === roomDist;
 		});
-		autoJoinObserver.observe(refreshButton, {attributes: true});
-		autoJoinButton.lastChild.innerText = 'Joining';
-	}
-	
-	catch {
-		if (autoJoinButton.lastChild.innerText == 'AutoJoin') {
-			alert('You must select a room first');
-		}
-		else {
-			try {
-				autoJoinObserver.disconnect();
-				clearInterval(refreshCycle);
-				autoJoinButton.lastChild.innerText = 'Autojoin';
+
+		if (room) {
+			var players = room.childNodes[1].innerText.split('/');
+			var locked = room.childNodes[2].innerText.trim().toLowerCase() === 'yes';
+
+			if (Number(players[0]) < Number(players[1]) && !locked) {
+				stop();
+				room.dispatchEvent(new Event('dblclick'));
+				var times = 0;
+				var beeps = setInterval(function () {
+					beep();
+					if (++times === 10) clearInterval(beeps);
+				}, 100);
+				return;
 			}
-			catch { }
 		}
-	}
+
+		refreshButton.click();
+	}, 1000);
 }

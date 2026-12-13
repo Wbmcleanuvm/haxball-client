@@ -196,7 +196,6 @@ const createWindow = () => {
   win.on('close', (e) => {
     mainWindow = null;
   });
-  
   return win;
 }
 
