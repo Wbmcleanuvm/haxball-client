@@ -197,7 +197,7 @@ const createWindow = () => {
     mainWindow = null;
   });
   //electron debug
-  win.webContents.openDevTools({ mode: 'detach' });
+  //win.webContents.openDevTools({ mode: 'detach' });
   return win;
 }
 
