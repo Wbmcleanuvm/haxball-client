@@ -90,4 +90,16 @@ export const hideNames = (): void => {
         fillText.call(this, message, point.x, boxY);
         this.restore();
     };
+    // the faint circle around your own dot (radius 25, players are 15)
+    const radiusArc = proto.arc;
+    proto.arc = function (this: any, ...args: any[]) {
+        this.lastRadius = args[2];
+        return radiusArc.apply(this, args);
+    };
+    const stroke = proto.stroke;
+    proto.stroke = function (this: any, ...args: any[]) {
+        const isRing = this.canvas.isConnected && this.lastRadius === 25;
+        if (isRing && win.localStorage.getItem("haxHideRing") === "true") return;
+        return stroke.apply(this, args);
+    };
 };

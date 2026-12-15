@@ -4,6 +4,7 @@ import { setupUIElements } from "./ui/setupUIElements"
 import { handleGameView } from "./handleview";
 import { exportCurrentProfile, loadProfileToLocalStorage, Profile } from "./profiles";
 import { hideNames } from "./hidenames";
+import { teamColors } from "./teamcolors";
 
 async function init() {    
     // remove ads, modify header, add command bar
@@ -41,6 +42,7 @@ async function init() {
     // finally show window to user
     window.electronAPI.notifyReadyToShow();
     hideNames();
+    teamColors();
 
     try {
         const targetElement = await waitForElement("div[class$='view']");

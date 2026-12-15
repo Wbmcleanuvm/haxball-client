@@ -79,12 +79,49 @@ function addonSettingsPopup(currentView) {
 	addonSection.appendChild(configElem('haxHideNames',false,'Hide player names'));	
 	// add chat bubbled
 	addonSection.appendChild(configElem('haxChatBubbles',false,'Chat bubbles'));
+	//hide hax ring
+	addonSection.appendChild(configElem('haxHideRing',false,'Hide player ring'));
 	// addonSection.appendChild(sliderDiv);
 	addonSection.appendChild(configElem('haxViewModeConfig',false,'View-mode hotkeys'));
 	addonSection.appendChild(configElem('haxRecordHotkey',false,'Record hotkey R'));
 	// addonSection.appendChild(configElem('haxShortcutConfig',false,'Chat text expansion and 😃 shortcuts'));
 	// addonSection.appendChild(shortcutDiv);
 	addonSection.appendChild(configElem('haxQuickLeaveConfig',false,'One click to leave room'));
+	const storage = document.getElementsByClassName('gameframe')[0].contentWindow.localStorage;
+	const wheels = document.createElement('div');
+	wheels.style = 'display: flex; justify-content: space-around; margin: 8px 0';
+	[['haxRedColor', 'Red team', '#e56e56'], ['haxBlueColor', 'Blue team', '#5689e5']].forEach(function ([key, text, def]) {
+		const box = document.createElement('div');
+		box.style = 'text-align: center';
+		const title = document.createElement('div');
+		title.innerText = text;
+		title.style = 'border-bottom: 4px solid ' + (storage.getItem(key) || def);
+		const wheel = document.createElement('div');
+		wheel.style = 'width: 90px; height: 90px; margin-top: 6px; border-radius: 50%; cursor: crosshair; background: radial-gradient(closest-side, white, transparent), conic-gradient(red, yellow, lime, cyan, blue, magenta, red)';
+		wheel.onclick = function (e) {
+			const x = e.offsetX - 45, y = e.offsetY - 45;
+			const hue = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
+			const sat = Math.min(Math.hypot(x, y) / 45, 1);
+			const color = '#' + [5, 3, 1].map(function (n) {
+				const k = (n + hue / 60) % 6;
+				const v = 1 - sat * Math.max(0, Math.min(k, 4 - k, 1));
+				return Math.round(v * 255).toString(16).padStart(2, '0');
+			}).join('');
+			storage.setItem(key, color);
+			title.style.borderBottomColor = color;
+		};
+		const reset = document.createElement('button');
+		reset.innerText = 'Reset';
+		reset.onclick = function () {
+			storage.removeItem(key);
+			title.style.borderBottomColor = def;
+		};
+		box.append(title, wheel, reset);
+		wheels.appendChild(box);
+
+});
+addonSection.appendChild(wheels);
+addonSettings.style.overflowY = 'auto';
 	
 	
 	if (currentView == 'choose-nickname-view') {
@@ -158,7 +195,7 @@ function configElem(id, def = false, desc) {
 		var obj = {[id] : setStatus};
 		chrome.storage.local.set(obj, function (result) {} );
 		icon.className = setStatus ? 'icon-ok' : 'icon-cancel';
-		if (id === 'haxHideNames' || id === 'haxChatBubbles') {		
+		if (id === 'haxHideNames' || id === 'haxChatBubbles' || id === 'haxHideRing') {	
 			document.getElementsByClassName('gameframe')[0].contentWindow.localStorage.setItem(id, setStatus);
 		}
 		// if (id === 'haxTransChatConfig') {
